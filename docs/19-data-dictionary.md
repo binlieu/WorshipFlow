@@ -422,3 +422,7 @@ The program package (`docs/features/LIB-005-program-export-import.md`) carries t
 ## MEDIA-004a
 
 `mediaAsset.kind` may be `live` (from v16): `path` holds the source's name (verbatim, up to 256 characters), `bookmark`, `duration`, `pixelWidth`, `pixelHeight`, `markIn`, `markOut` are NULL; marks and markers are refused. Migration `v16`: no table or column change; it only makes older builds refuse the library. `program.json`: for `mediaAssets[].kind == "live"` and a slide background of kind `live`, `file` is the source's name, not a package path, and is not listed in `media`.
+
+## MEDIA-004b
+
+- `program.json` `formatVersion`: 3 for packages written from MEDIA-004b on (may hold a live source); 1, 2 and 3 are read; above 3 is refused as newer. No library change (v16 is from MEDIA-004a).

@@ -8,25 +8,21 @@ import Domain
 import MediaEngine
 import OperatorCore
 
-/// Which boundary this build uses. Debug builds and a launch with `--fake-live-source` use the fake (two named sources on a pretend network); any
-/// other build uses "not built", which offers no entry, so a packaged build cannot promise a connection it cannot make (ADR-0010).
+/// Which boundary this build uses (MEDIA-004b, ADR-0010). The real one, `NDILiveSources`, loads the NDI runtime the user installed; where it is not
+/// installed the Add live source entry says so (with where to get it) and nothing else is affected. A launch with `--fake-live-source` uses the fake
+/// instead (two named sources on a pretend network, no runtime and no network needed).
 enum AppLiveSources {
     static let flag = "--fake-live-source"
 
     static let fake: FakeLiveSources? = {
-        #if DEBUG
-        let enabled = true
-        #else
-        let enabled = CommandLine.arguments.contains(flag)
-        #endif
-        guard enabled else { return nil }
+        guard CommandLine.arguments.contains(flag) else { return nil }
         let fake = FakeLiveSources(frameRate: 30, width: 320, height: 180)
         fake.setSource("FAKE (Camera 1)")
         fake.setSource("FAKE (Slides)")
         return fake
     }()
 
-    static let boundary: any LiveSourceBoundary = fake ?? NotBuiltLiveSources()
+    static let boundary: any LiveSourceBoundary = fake ?? NDILiveSources()
 
     /// Seconds on the clock the receivers use.
     static func now() -> Double { ProcessInfo.processInfo.systemUptime }
@@ -127,9 +123,13 @@ struct LiveSourcePickerSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Add live source").font(.wfHeadline)
-            Text("A live source is video that arrives over the network. It plays where a video plays; it has no sound here yet.")
+            Text(LiveSourceNotice.pickerTitle).font(.wfHeadline)
+            Text(LiveSourceNotice.pickerIntro)
                 .font(.wf(12)).foregroundStyle(Tok.muted).fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 6) {
+                Text(LiveSourceNotice.trademarkLine).font(.wf(11)).foregroundStyle(Tok.muted)
+                Link("ndi.video", destination: LiveSourceNotice.siteURL).font(.wf(11))
+            }
             if let message = picker.entry.message {
                 Text(message).font(.wf(12)).foregroundStyle(Tok.text)
                 if let link = picker.entry.linkText { Text(link).font(.wf(12)).foregroundStyle(Tok.muted).textSelection(.enabled) }

@@ -8,7 +8,7 @@ import Domain
 
 @Suite struct FIXAC_PackageFormatVersionTests {
     @Test func theFormatBuildsWriteAndReadIsTwo() {
-        #expect(ProgramFormat.version == 2)
+        #expect(ProgramFormat.version == 3)
     }
 
     @Test func anExportWritesVersionTwoToTheManifest() async throws {
@@ -16,7 +16,7 @@ import Domain
         let home = try await HomeProgram.make(rig)
         let package = try await home.export()
         let object = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: package.appendingPathComponent(ProgramFormat.manifestName))) as? [String: Any])
-        #expect(object["formatVersion"] as? Int == 2)
+        #expect(object["formatVersion"] as? Int == 3)
     }
 
     @Test func aVersionOnePackageStillImportsExactlyAsBefore() async throws {
@@ -37,13 +37,13 @@ import Domain
         let home = try await HomeProgram.make(rig)
         let package = try await home.export()
         let contents = try ProgramPackageContents.open(package)
-        #expect(contents.document.formatVersion == 2)
+        #expect(contents.document.formatVersion == 3)
         let church = try rig.openStore("church")
         _ = try await ProgramImporter.apply(contents, into: church)
         #expect(try await church.slides(of: home.songOne).isEmpty == false)
     }
 
-    @Test(arguments: [3, 99, Int.max])
+    @Test(arguments: [4, 99, Int.max])
     func aVersionAboveTwoIsRefusedAsNewerAndNothingIsWritten(_ version: Int) async throws {
         let rig = try Rig()
         let home = try await HomeProgram.make(rig)
@@ -53,7 +53,7 @@ import Domain
         let before = try await rowCounts(church)
         do { _ = try ProgramPackageContents.open(package); Issue.record("expected a refusal") }
         catch let error as ProgramPackageError {
-            #expect(error == .newerFormat(found: version, supported: 2))
+            #expect(error == .newerFormat(found: version, supported: 3))
             let message = try #require(error.errorDescription)
             #expect(message.contains("newer") && !message.contains("damaged") && !message.contains("wrong shape"))
         }

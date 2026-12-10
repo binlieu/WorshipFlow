@@ -17,6 +17,7 @@
 		1247EB89A2933ECB9887B73A /* SlideGridCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02E12B0F6A66F80E0AEAC3A4 /* SlideGridCell.swift */; };
 		13DCD22319424A960B678F80 /* WorkspaceUIState.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA3413299D6807F0227DE95A /* WorkspaceUIState.swift */; };
 		1463D5B1D7A0AF1207FB6EE3 /* ControlPanels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D4F36F19C47A1CB71FE4D8 /* ControlPanels.swift */; };
+		14930C01EBC755C6BF4A3557 /* UISnapshotLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F964F013CD7255CF1573473 /* UISnapshotLive.swift */; };
 		16B17570CCBF92112CCD419C /* ProgramTransfer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CEA61BF39ADC931B2C2460E /* ProgramTransfer.swift */; };
 		1751FC85805686296260147A /* CuesKeyTrigger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9038814A131D4CE91A6C2169 /* CuesKeyTrigger.swift */; };
 		18808C469DDDCFC945049258 /* UISnapshotFixOModes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83196D74BF6FAAD211DAEBBD /* UISnapshotFixOModes.swift */; };
@@ -63,6 +64,7 @@
 		6665FC5F7E9C7BB83C0801E5 /* ModeViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0E2BC56276AF5141501882 /* ModeViews.swift */; };
 		67E0E90136F49F8817A24D7B /* CuesEditors.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA3E0BA6ED027775B81E509B /* CuesEditors.swift */; };
 		67EE8DC1E2C4894ED1E1E92A /* WindowChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E3ED9F77F80D396FA4A24A9 /* WindowChrome.swift */; };
+		67FD37BD743DF2C6BC912957 /* NOTICE-NDI.md in Resources */ = {isa = PBXBuildFile; fileRef = 30BE0965BD2221090EDCE73C /* NOTICE-NDI.md */; };
 		681C9CA7F7769B2188A1B181 /* UISnapshotCues.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01D4B1DD6F1B39317241E150 /* UISnapshotCues.swift */; };
 		6B9D90BE5D4246BD564E26B9 /* DeckLinkSDI in Frameworks */ = {isa = PBXBuildFile; productRef = 1935C82D7238921CB54F7254 /* DeckLinkSDI */; };
 		70CF61C4B13414CFCDBCA8BA /* SDIProviders.swift in Sources */ = {isa = PBXBuildFile; fileRef = B94C7D2528DCC2560168C824 /* SDIProviders.swift */; };
@@ -162,6 +164,7 @@
 		298B80B5D93A54F90F49B0A5 /* BinPlayerSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BinPlayerSupport.swift; sourceTree = "<group>"; };
 		2E3ED9F77F80D396FA4A24A9 /* WindowChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowChrome.swift; sourceTree = "<group>"; };
 		2F1EF3EC8B7199D274693CB2 /* ScreensComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreensComponents.swift; sourceTree = "<group>"; };
+		30BE0965BD2221090EDCE73C /* NOTICE-NDI.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "NOTICE-NDI.md"; sourceTree = "<group>"; };
 		32295D478AF06FE6654E71DA /* ShowMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowMode.swift; sourceTree = "<group>"; };
 		3492857FA2C3827B81259408 /* WFControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WFControls.swift; sourceTree = "<group>"; };
 		3577B8A6A30E6666D1CC5615 /* EditMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditMode.swift; sourceTree = "<group>"; };
@@ -176,6 +179,7 @@
 		48FEC8BFBA7379177349F095 /* ScreensIdentify.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreensIdentify.swift; sourceTree = "<group>"; };
 		4AE4BEDE4969D279EC646513 /* UISnapshotFixNPress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UISnapshotFixNPress.swift; sourceTree = "<group>"; };
 		4F15479017EE9F052B9E363C /* DesignProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignProbe.swift; sourceTree = "<group>"; };
+		4F964F013CD7255CF1573473 /* UISnapshotLive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UISnapshotLive.swift; sourceTree = "<group>"; };
 		4FDCF1AB9166540AAA77F2EC /* MemoryProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryProbe.swift; sourceTree = "<group>"; };
 		50CC8A593F62AE4E30942E47 /* ProgramSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgramSheets.swift; sourceTree = "<group>"; };
 		5155C53E346262B7C544622F /* AudioSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioSupport.swift; sourceTree = "<group>"; };
@@ -404,6 +408,7 @@
 				83196D74BF6FAAD211DAEBBD /* UISnapshotFixOModes.swift */,
 				E729EB4470C492F146EC4687 /* UISnapshotFixP.swift */,
 				228DEEEEEA30FAC23DA55FF7 /* UISnapshotFixQ.swift */,
+				4F964F013CD7255CF1573473 /* UISnapshotLive.swift */,
 				78ECD7A3760DF5248154A49B /* UISnapshotMedia010.swift */,
 				E533FF3500E4A94E0CCA5684 /* UISnapshotMediaDesign.swift */,
 				D99AFB70EE383D348A3BD95D /* UISnapshotProgram.swift */,
@@ -441,6 +446,7 @@
 		EAD910BE6833B9F723F78085 = {
 			isa = PBXGroup;
 			children = (
+				30BE0965BD2221090EDCE73C /* NOTICE-NDI.md */,
 				C9800E4121CF93BE41E27BD6 /* App */,
 				E19532425A649262DA3D7AEB /* Packages */,
 				5E9D5114BF0D5C33C8C3CEC6 /* Vendor */,
@@ -537,6 +543,7 @@
 			files = (
 				8131FE6CEDA6419FB54B34CC /* Assets.xcassets in Resources */,
 				E410DAE8C113BF1A4C2AE183 /* Inter in Resources */,
+				67FD37BD743DF2C6BC912957 /* NOTICE-NDI.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -669,6 +676,7 @@
 				18808C469DDDCFC945049258 /* UISnapshotFixOModes.swift in Sources */,
 				653FEC6E2D9717C74F6D81BC /* UISnapshotFixP.swift in Sources */,
 				56206888A4CE5D3400993E2A /* UISnapshotFixQ.swift in Sources */,
+				14930C01EBC755C6BF4A3557 /* UISnapshotLive.swift in Sources */,
 				510F04BB6CAADD39C7460240 /* UISnapshotMedia010.swift in Sources */,
 				19DD67187BB2EC8E190E10FD /* UISnapshotMediaDesign.swift in Sources */,
 				10D2C1B0AA50B35B1A8F7C5D /* UISnapshotProgram.swift in Sources */,

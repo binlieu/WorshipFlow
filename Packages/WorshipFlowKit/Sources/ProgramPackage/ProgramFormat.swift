@@ -9,8 +9,9 @@ public enum ProgramFormat {
     /// The value of `program.json`'s `format`.
     public static let name = "worshipflow-program"
     /// The newest format this build writes and reads. A package with a larger number is refused. 1: before video objects, marks and markers (SYS-015);
-    /// 2 (FIX-AC): a package may hold them, which a build that reads only 1 would misread. Version 1 packages are still read.
-    public static let version = 2
+    /// 2 (FIX-AC): a package may hold them, which a build that reads only 1 would misread. 3 (MEDIA-004b): a package may hold a live source
+    /// (media kind `live`), which a build that reads only 2 cannot decode. Versions 1 and 2 packages are still read.
+    public static let version = 3
     public static let fileExtension = "worshipflowprogram"
     public static let manifestName = "program.json"
     public static let mediaFolder = "media"

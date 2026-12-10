@@ -35,6 +35,12 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_ndi._tcp.</string>
+	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>WorshipFlow looks for NDI video sources on your local network.</string>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
 		<dict>

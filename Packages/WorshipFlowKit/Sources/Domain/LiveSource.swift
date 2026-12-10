@@ -124,7 +124,7 @@ public struct LiveSourceEntry: Sendable, Equatable {
         case .available: isShown = true; message = nil; linkText = nil
         case .runtimeMissing(let text):
             isShown = true
-            message = "Live sources need a network video runtime, which is not installed on this Mac."
+            message = LiveSourceNotice.runtimeMissingMessage
             linkText = text
         case .notBuilt: isShown = false; message = nil; linkText = nil
         }
@@ -132,6 +132,22 @@ public struct LiveSourceEntry: Sendable, Equatable {
 
     /// Whether the entry can start the picker (a missing runtime shows the message instead).
     public var isEnabled: Bool { isShown && message == nil }
+}
+
+/// The words that say a live source works with NDI® (ADR-0010, MEDIA-004b). The visible name of the feature stays "live source"; NDI® is named only
+/// where the source is chosen or added, always with the mark on first use, with NDI's trademark line near it and a link to NDI's site. "NDI®" is
+/// never part of a product or feature name of ours.
+public enum LiveSourceNotice {
+    public static let trademarkLine = "NDI® is a registered trademark of Vizrt NDI AB."
+    public static let siteURL = URL(string: "https://ndi.video")!
+    public static let entryTitle = "Add live source"
+    public static let pickerTitle = "Add live source (NDI®)"
+    public static let pickerIntro = "A live source is video that arrives over the network from a sender that works with NDI®. It plays where a video plays; it has no sound here yet."
+    public static let buttonHelp = "Add a live source: video that arrives over the network from an NDI® sender. It plays where a video plays."
+    public static let runtimeMissingMessage = "Live sources (NDI®) need the NDI® runtime, which is not installed on this Mac."
+
+    /// Every sentence above that names NDI, for the test that its first use carries the mark.
+    public static var allTexts: [String] { [trademarkLine, pickerTitle, pickerIntro, buttonHelp, runtimeMissingMessage] }
 }
 
 extension MediaAsset {

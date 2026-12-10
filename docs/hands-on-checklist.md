@@ -507,3 +507,7 @@ Use a scratch library on both "Macs" (two `--library` files), and a folder stand
 7. Edit, Video button: the live item is offered as a video object; the real screens show it.
 8. Export a program with a live background and import it into a library without it: the item arrives, "Source not found".
 9. A Release build without the flag: no "Add live source…" button; an item imported from a package shows "Not found" (nothing can connect).
+
+## MEDIA-004b (NDI® input)
+
+open Add live source with and without the NDI runtime installed (message and link); with a sender on another machine see it listed, add it, put it on a screen, stop and restart the sender; open About and read the NDI notice; macOS should ask once for Local Network access.

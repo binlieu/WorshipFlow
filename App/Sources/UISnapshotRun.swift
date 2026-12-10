@@ -265,6 +265,15 @@ extension AppModel {
                 shutdown()
                 exit(0)
             }
+            // MEDIA-004b: a live (NDI) source found, added, shown, lost and back (one added block; the same shape as the others).
+            if ProcessInfo.processInfo.environment["UI_SNAPSHOT_LIVE"] != nil {
+                await runLiveSourceScenario(note: { note($0) }, capture: { await capture($0) }, window: window)
+                try? "\(log.joined(separator: "\n"))\n".write(toFile: dir + "/ui-snapshots.log", atomically: true, encoding: .utf8)
+                await flushWorkspace()
+                await stopCue()
+                shutdown()
+                exit(0)
+            }
             // UI-005d: the Media mode in the state of the design picture (the one line this slice adds to this shared file).
             if ProcessInfo.processInfo.environment["UI_SNAPSHOT_UIMEDIA"] != nil {
                 await runMediaDesignScenario(note: { note($0) }, capture: { await capture($0) }, window: window)

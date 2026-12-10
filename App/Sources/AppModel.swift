@@ -135,7 +135,7 @@ final class AppModel {
     static let simulatedCardID = "simulated-sdi-duo2"
     @ObservationIgnored private var video: LoopingVideoSource?
     /// Opens and closes the players for the media layers; every output reads frames from it (MEDIA-001).
-    @ObservationIgnored let mediaRegistry = MediaRegistry(liveSources: AppLiveSources.boundary)          // MEDIA-004a: the fake in Debug or with --fake-live-source, else "not built"
+    @ObservationIgnored let mediaRegistry = MediaRegistry(liveSources: AppLiveSources.boundary)          // MEDIA-004a/004b: the NDI bridge, or the fake with --fake-live-source
     /// MEDIA-004a: the picker behind "Add live source". Its finder runs only while the picker is open.
     @ObservationIgnored let livePicker = LiveSourcePickerModel(finder: AppLiveSources.boundary.makeFinder(), availability: AppLiveSources.boundary.availability)
     /// Access held to the files of open media layers (a security-scoped bookmark is resolved while its player is open).

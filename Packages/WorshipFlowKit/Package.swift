@@ -23,6 +23,7 @@ let package = Package(
         .executable(name: "wf-bible-import", targets: ["BibleImportTool"]),
         .executable(name: "wf-looks-probe", targets: ["LooksProbe"]),
         .executable(name: "wf-test-data-import", targets: ["TestDataImportTool"]),
+        .executable(name: "wf-ndi-probe", targets: ["NDIProbe"]),
     ],
     dependencies: [
         .package(url: "https://github.com/groue/GRDB.swift.git", from: "7.12.0"),
@@ -31,7 +32,12 @@ let package = Package(
         // Platform-independent rules. Must not import AppKit, SwiftUI, Metal, AVFoundation.
         .target(name: "Domain"),
         .target(name: "RenderEngine", dependencies: ["Domain"]),
-        .target(name: "MediaEngine", dependencies: ["Domain"]),
+        .target(name: "MediaEngine", dependencies: ["Domain", "NDIC"]),
+        // MEDIA-004b: the NDI bridge (ADR-0010). Plain C around the SDK's own unmodified headers in sdk/; the NDI runtime is loaded with dlopen
+        // at run time, never linked and never bundled. Normal builds and tests need no NDI library.
+        .target(name: "NDIC",
+                exclude: ["sdk/README.md"],
+                cSettings: [.headerSearchPath("sdk")]),
         .target(name: "OutputEngine", dependencies: ["Domain", "RenderEngine", "SDIEngine"]),
         .target(name: "Persistence", dependencies: ["Domain", .product(name: "GRDB", package: "GRDB.swift")]),
         .testTarget(name: "PersistenceTests", dependencies: ["Persistence", "Domain"]),
@@ -42,7 +48,7 @@ let package = Package(
         .testTarget(name: "StageStoreTests", dependencies: ["Persistence", "Domain"]),
         // MEDIA-002: media transport rules.
         .testTarget(name: "MediaRulesTests", dependencies: ["Domain"]),
-        .testTarget(name: "MediaEngineTests", dependencies: ["MediaEngine", "Domain"]),
+        .testTarget(name: "MediaEngineTests", dependencies: ["MediaEngine", "Domain", "NDIC"]),
         // SLIDE-001a: slide objects (shapes, images, text boxes) across model, compositor and storage.
         .testTarget(name: "SlideObjectTests", dependencies: ["Domain", "RenderEngine", "Persistence"]),
         // HW-001: SDI device abstraction, scheduler, connector planning and simulator. No vendor SDK here.
@@ -67,6 +73,8 @@ let package = Package(
         .testTarget(name: "ScriptureStoreTests", dependencies: ["ScriptureStore", "ScriptureEngine", "Persistence"]),
         // UI-005h: measures the output looks (rectangles, pictures, frame time); run by hand.
         .executableTarget(name: "LooksProbe", dependencies: ["Domain", "RenderEngine", "SDIEngine"]),
+        // MEDIA-004b: run by hand on a Mac with the NDI runtime and a sender; prints sources found, frame size and frames per second.
+        .executableTarget(name: "NDIProbe", dependencies: ["Domain", "MediaEngine"]),
         .executableTarget(name: "BibleImportTool", dependencies: ["ScriptureStore", "ScriptureEngine", "Persistence"]),
         // TESTDATA-001: loads the synthetic songs and pictures of scripts/make-test-data.sh into a library through the Persistence API.
         .target(name: "TestDataKit", dependencies: ["Domain", "Persistence"]),

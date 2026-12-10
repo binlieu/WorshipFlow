@@ -10,6 +10,8 @@ REVIEW-5 (0 high, 6 medium, 23 low) and FIX-W (M1 to M5 and the migration-backup
 
 2026-11-26: FIX-Y fixed the remaining lows outside the output path (REVIEW-5 L2, L4, L7, L8, L10, L11, L14, L15, L16; REVIEW-4 L1, L7; KI-280) and FIX-Z replaced the capture sample's copyrighted chorus with public-domain verses. Open from the reviews: M6 and L17 to L23 (output path), planned as OUT-002f in the night run AI/specs/NIGHT-RUN-2026-11-27.md. Build 197 is still the installed build and has none of FIX-W, FIX-X, FIX-Y or FIX-Z.
 
+2026-12-10 (later): MEDIA-004b on `main`: live sources connect to real NDI sources through the user's installed runtime. Gate passed on the third run with 3,819 tests (KI-295). Verification: Unit Tested, Simulated, and seen as a one-Mac loop-back; not verified on a network; nothing Hardware Verified.
+
 2026-12-10: MEDIA-004a on `main`: live sources (to become NDI input) against a fake source, migration v16 (one-way), ADR-0010 accepted, NDI licence read and accepted by the owner. Gate passed on the fourth run with 3,762 tests (three runs failed in load-flaky tests, KI-295). Verification: Unit Tested and Simulated; not seen running; no real NDI connection yet. No new build packaged.
 
 2026-11-27 (evening): FIX-AC on `main` (`ef42cbf`): video object heard under Clear words, package format 2, bundled King James Version in the packaged build. Gate passes with 3,713 tests. Build 224 packaged and then installed for the owner the same evening (library backed up first to `WORSHIPFLOW-backup-2026-11-27-d`). Verification: Unit Tested; the bundled import was also seen in a scratch launch of the packaged build. Hardware Verified: nothing.

@@ -18,6 +18,9 @@ targets:
       - path: Vendor/Inter
         type: folder
         buildPhase: resources
+      # MEDIA-004b: the NDI notice (the repository's own file), shown from the About window. Only this file: no NDI library, header or logo goes in the app.
+      - path: NOTICE-NDI.md
+        buildPhase: resources
     dependencies:
       - package: WorshipFlowKit
         product: Domain
@@ -56,6 +59,10 @@ targets:
       properties:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # MEDIA-004b: finding NDI sources uses Bonjour on the local network; macOS asks the user once and shows this sentence.
+        NSLocalNetworkUsageDescription: WorshipFlow looks for NDI video sources on your local network.
+        NSBonjourServices:
+          - _ndi._tcp.
         CFBundleDocumentTypes:
           - CFBundleTypeName: WorshipFlow Program
             CFBundleTypeRole: Editor
