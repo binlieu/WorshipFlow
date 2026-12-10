@@ -1,6 +1,6 @@
 # ADR-0010: NDI through the user's installed runtime, and live sources as a media kind
 
-Status: Accepted for decisions 1 to 5, 2026-12-10 (MEDIA-004a). Decision 6 is pending the owner's acceptance: the NDI SDK licence agreement (SDK 6.4.0.2, downloaded by the owner on 2026-12-10) has been read and its terms are recorded below; no NDI header or library is in the repository yet.
+Status: Accepted, 2026-12-10 (MEDIA-004a). The owner, who is the licensee, accepted decision 6 and the way of meeting the licence on 2026-12-10 ("Accept"), after the NDI SDK licence agreement (SDK 6.4.0.2) was read and summarised below. The headers are committed with the bridge task, not before.
 
 NDI® is a registered trademark of Vizrt NDI AB (https://ndi.video).
 
@@ -15,7 +15,7 @@ The owner asked for NDI input and output (2026-11-28) and chose input first (202
 3. **Frames reach the compositor through the existing `MediaFrameSource` lookup.** A receiver thread keeps the latest frame; the render thread only looks it up. Nothing queues without bound: a newer frame replaces an older one.
 4. **One boundary for live input, with a fake.** A small Swift interface (find sources, receive one) sits between the app and the NDI bridge. Tests and normal builds use the fake; they need no runtime and no network. The interface is NDI-shaped on purpose: it is a hardware boundary with one real implementation, not a plugin system.
 5. **Schema v16, a one-way step.** A build that does not know `live` cannot decode such a media item, so the migration history gains a step (no table or column changes) and older builds refuse the library through the existing newer-library guard, as with v15 (ADR-0009). The pre-migration copy is taken as ADR-0009 decision 4 says.
-6. **(Pending) The SDK headers in a bridge target.** NDI's documentation says the headers may be distributed with open-source projects under the MIT licence. They go, unmodified, into an `NDIC` target (as the DeckLink headers sit in `DeckLinkC`) only after the licence agreement has been read and its terms recorded here, together with the naming and attribution rules ("NDI®" with the mark, the trademark line, a link to ndi.video where NDI is chosen and in About).
+6. **The SDK headers in a bridge target.** NDI's documentation says the headers may be distributed with open-source projects under the MIT licence. They go, unmodified, into an `NDIC` target (as the DeckLink headers sit in `DeckLinkC`) only after the licence agreement has been read and its terms recorded here, together with the naming and attribution rules ("NDI®" with the mark, the trademark line, a link to ndi.video where NDI is chosen and in About).
 
 ## What the licence agreement says (read 2026-12-10, SDK 6.4.0.2; a summary, not legal advice)
 
@@ -26,9 +26,9 @@ The owner asked for NDI input and output (2026-11-28) and chose input first (202
 - The product must use the latest SDK available when it is developed or distributed and stay interoperable with other NDI products.
 - NDI's marks may be used only to say the product is compatible with NDI, always marked as NDI's trademarks, never suggesting sponsorship; not in the product's name.
 - NDI may test the product and may end the licence with 30 days' notice; on termination SDK materials are deleted. Swedish law governs.
-- Not yet read: the SDK Documentation PDF's distribution chapter (the on-line pages that mirror it were read).
+- The SDK manual (chapters 3, 4, 6 and 12.3, read 2026-12-10) confirms: open-source projects may include the header files under the MIT licence and use dynamic loading; the visual identification rules still apply (a link to ndi.video where NDI is selected, on the web site and in the documentation; "NDI®" on first use with "NDI® is a registered trademark of Vizrt NDI AB" near it and in the About box); NDI Tools may not be distributed, only linked (https://ndi.video/tools/); on macOS the runtime installs to `/usr/local/lib`; Bonjour service `_ndi._tcp.` is needed for discovery; settings live in `$HOME/.ndi/ndi-config.v1.json`; NDI asks to be told about applications that use it.
 
-Proposed way to meet it (owner to accept): headers only in `NDIC`; the runtime loaded from the user's install; a `NOTICE-NDI.md` in the repository and in the app's About that carries the section 3d terms for the NDI function, NDI's copyright and trademark lines and the link to ndi.video; "NDI®" used only as "works with".
+How it is met (accepted by the owner): headers only in `NDIC`; the runtime loaded from the user's install; `NOTICE-NDI.md` in the repository (added 2026-12-10) and, with the bridge, in the app's About, which carries the section 3d terms for the NDI function, NDI's copyright and trademark lines and the link to ndi.video; "NDI®" used only as "works with".
 
 ## Consequences
 
