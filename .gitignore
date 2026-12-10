@@ -28,3 +28,7 @@ dist/
 
 # Performance-test data produced by scripts/make-test-data.sh (200 images, 100 songs)
 TestData/
+
+# NDI SDK installer and unpacked SDK (owner-downloaded; never committed, ADR-0010)
+Vendor/Install_NDI_SDK_*.pkg
+Vendor/NDISDK/

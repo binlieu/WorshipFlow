@@ -1,6 +1,6 @@
 # OUT-007 / MEDIA-004a: NDI output and input, plan for the next version
 
-Status: planned, not started. Decided by the owner on 2026-11-28: "Let do NDI in next version". Nothing here is built. This is a plan, not a delegation brief: each step gets its own brief when it starts.
+Status: input started 2026-12-10 (owner: "we can start with NDI input first, output later"); order is now MEDIA-004a (input, against a fake: `AI/specs/MEDIA-004a-live-source-input.md`), then the bridge once the SDK licence is read, then output (steps 1 and 2 below), sound last. Decisions are in ADR-0010. Decided by the owner on 2026-11-28: "Let do NDI in next version". Nothing here is built. This is a plan, not a delegation brief: each step gets its own brief when it starts.
 
 NDI® is a registered trademark of Vizrt NDI AB (https://ndi.video).
 
