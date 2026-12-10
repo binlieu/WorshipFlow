@@ -114,6 +114,7 @@ struct WorkspaceView: View {
             if let notice = app.fontNotice { ErrorBar(message: notice) { app.dismissFontNotice() } }
             ForEach(app.shownFaultCards) { card in OutputFaultBar(app: app, card: card).transition(.opacity) }
             ForEach(app.unsavedProblems, id: \.self) { UnsavedBar(message: $0) }
+            if let media = app.media { LiveSourceBars(media: media) }          // MEDIA-004a: a live source that is lost or not found, in every mode
             if let cue = app.cue {
                 // CUE-002b: a failed action, a skipped scheduled event, a refused edit. Inside the operator window, never on an output.
                 if let error = cue.lastError { ErrorBar(message: error) { cue.dismissError() } }

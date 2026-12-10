@@ -68,7 +68,7 @@ import Domain
 
         let new = try LibraryStore.open(at: file)
         let applied = try await new.appliedMigrations()
-        #expect(applied == (1...15).map { "v\($0)" })
+        #expect(applied == (1...16).map { "v\($0)" })
         let after = try await dump(new, columns: columns)
         #expect(after == before)
         let assetColumns = try await new.columnNames(of: "mediaAsset")
@@ -108,12 +108,12 @@ import Domain
         let fresh = try LibraryStore.open(at: dir.appendingPathComponent("Fresh.sqlite"))
         _ = try await v14Library(at: dir.appendingPathComponent("Old.sqlite"))
         let migrated = try LibraryStore.open(at: dir.appendingPathComponent("Old.sqlite"))
-        #expect(try await fresh.appliedMigrations() == (1...15).map { "v\($0)" })
+        #expect(try await fresh.appliedMigrations() == (1...16).map { "v\($0)" })
         #expect(try await tableColumns(fresh) == tableColumns(migrated))
         let freshIndexes = try await fresh.writer.read { try String.fetchAll($0, sql: "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'mediaMarker' ORDER BY name") }
         #expect(freshIndexes.contains { $0.contains("assetID") })
         let inMemory = try LibraryStore.inMemory()
-        #expect(try await inMemory.appliedMigrations().last == "v15")
+        #expect(try await inMemory.appliedMigrations().last == "v16")
     }
 
     @Test func deletingAMediaAssetRemovesItsMarkers() async throws {
@@ -152,7 +152,7 @@ import Domain
         let made = backups(in: dir)
         #expect(made.count == 1)
         let name = try #require(made.first)
-        #expect(name.contains("v14") && name.contains("v15") && name.hasSuffix(".sqlite"))
+        #expect(name.contains("v14") && name.contains("v16") && name.hasSuffix(".sqlite"))
 
         // The copy opens as the old library: at v14, with its rows, and without the new columns.
         let copy = dir.appendingPathComponent(LibraryStore.importBackupFolderName).appendingPathComponent(name)
@@ -209,9 +209,9 @@ import Domain
         let file = dir.appendingPathComponent("Library.sqlite")
         let store = try LibraryStore.open(at: file)
         _ = try await store.addMediaAsset(name: "A", kind: .video, path: "/m/a.mov", bookmark: nil, duration: 5, pixelWidth: nil, pixelHeight: nil)
-        try await store.writer.write { try $0.execute(sql: "INSERT INTO grdb_migrations (identifier) VALUES ('v16')") }
+        try await store.writer.write { try $0.execute(sql: "INSERT INTO grdb_migrations (identifier) VALUES ('v17')") }
         try store.close()
-        #expect(throws: LibraryFromNewerBuildError(found: "v16", known: "v15")) { _ = try LibraryStore.open(at: file) }
+        #expect(throws: LibraryFromNewerBuildError(found: "v17", known: "v16")) { _ = try LibraryStore.open(at: file) }
         #expect(backups(in: dir).isEmpty)        // refused before anything is copied or changed
     }
 

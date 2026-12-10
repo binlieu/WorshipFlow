@@ -69,7 +69,7 @@ import Domain
         let file = dir.appendingPathComponent("Library.sqlite")
         FileManager.default.createFile(atPath: file.path, contents: Data())
         let store = try LibraryStore.open(at: file)
-        #expect(try await store.appliedMigrations().last == "v15")
+        #expect(try await store.appliedMigrations().last == "v16")
         try store.close()
         #expect(backups(in: dir).isEmpty)
     }

@@ -382,6 +382,11 @@ enum Schema {
             try db.create(index: "mediaMarker_on_assetID", on: "mediaMarker", columns: ["assetID"])
         }
 
+        // MEDIA-004a (ADR-0010 decision 5): changes no table and no column. A media item may now be of kind `live` (a network video source; its `path` holds the
+        // source's name), which a build that does not know the kind cannot decode. The step exists so that such a build refuses the library through the
+        // newer-library guard, as it does for v15 (ADR-0009 decision 2). A one-way step: rolling back needs the copy taken before it (ADR-0009 decision 4).
+        migrator.registerMigration("v16") { _ in }
+
         return migrator
     }
 }

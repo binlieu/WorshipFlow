@@ -27,11 +27,15 @@ public final class MediaRegistry: @unchecked Sendable {
         var kind: MediaKind
         var url: URL
         var duration: Double?
+        /// MEDIA-004a: the source name of a live item (its `path`); nil for every other kind.
+        var liveName: String? = nil
     }
 
     private struct Slot {
         var assetID: UUID
         var source: VideoPlayerSource?     // nil for a still
+        /// MEDIA-004a: the source this slot holds a receiver lease on (a live item).
+        var liveName: String? = nil
         /// UI-007d: the marks the source was opened with. A clip chosen again with other marks is opened again.
         var markIn: Double? = nil
         var markOut: Double? = nil
@@ -64,15 +68,48 @@ public final class MediaRegistry: @unchecked Sendable {
     private var availabilityChanged: (@Sendable (UUID, MediaAvailability) -> Void)?
     /// UI-007c: the players behind video objects on slides (separate from the two layer slots).
     public let objectVideos = ObjectVideoPlayers()
+    // MEDIA-004a: live sources. One receiver per source name, shared by every use (a layer, a video object, the Media tab's preview) and closed when
+    // the last use lets go. Nothing is open while nothing uses a live item.
+    private let liveBoundary: any LiveSourceBoundary
+    private let liveClock: @Sendable () -> Double
+    private var liveLeases: [String: LiveLease] = [:]
+    /// The live items used as video objects, with the source name each holds a lease on.
+    private var liveObjectNames: [UUID: String] = [:]
+    private var livePreview: (assetID: UUID, name: String)?
+    private var liveStatusChanged: (@Sendable (UUID, LiveSourceStatus?) -> Void)?
 
-    public init(stillLimit: Int = MediaRegistry.defaultStillLimit) {
+    /// One open receiver and how many uses hold it. `receiver` is nil when this build cannot connect (the use is kept so the operator sees why).
+    private final class LiveLease: @unchecked Sendable {
+        let name: String
+        let receiver: (any LiveSourceReceiver)?
+        let openedAt: Double
+        var uses = 0
+        init(name: String, receiver: (any LiveSourceReceiver)?, openedAt: Double) {
+            self.name = name
+            self.receiver = receiver
+            self.openedAt = openedAt
+        }
+    }
+
+    public init(stillLimit: Int = MediaRegistry.defaultStillLimit, liveSources: any LiveSourceBoundary = NotBuiltLiveSources(),
+                liveClock: @escaping @Sendable () -> Double = { ProcessInfo.processInfo.systemUptime }) {
         self.stillLimit = max(2, stillLimit)
+        self.liveBoundary = liveSources
+        self.liveClock = liveClock
     }
 
     // MARK: Assets
 
     public func register(_ asset: MediaAsset) {
+        if let name = asset.liveSourceName { register(id: asset.id, liveSourceName: name); return }
         register(id: asset.id, kind: asset.kind, url: URL(fileURLWithPath: asset.path), duration: asset.duration)
+    }
+
+    /// MEDIA-004a: registers a live item by its source name. A name that changed while a receiver was open is not followed: the next use opens the new name.
+    public func register(id: UUID, liveSourceName name: String) {
+        lock.lock(); defer { lock.unlock() }
+        locations[id] = Location(kind: .live, url: URL(fileURLWithPath: "/"), duration: nil, liveName: name)
+        failed.remove(id)
     }
 
     public func register(id: UUID, kind: MediaKind, url: URL, duration: Double? = nil) {
@@ -88,8 +125,13 @@ public final class MediaRegistry: @unchecked Sendable {
         stills[id] = nil
         failed.remove(id)
         let closing = slots.filter { $0.value.assetID == id }.map(\.key)
+        let leased = closing.compactMap { slots[$0]?.liveName }
         for slot in closing { slots[slot] = nil }
+        let objectName = liveObjectNames.removeValue(forKey: id)
+        let previewName = livePreview?.assetID == id ? livePreview?.name : nil
+        if previewName != nil { livePreview = nil }
         lock.unlock()
+        for name in leased + [objectName, previewName].compactMap({ $0 }) { releaseLive(name, for: id) }          // MEDIA-004a
         objectVideos.close(id)          // UI-007c
     }
 
@@ -102,6 +144,13 @@ public final class MediaRegistry: @unchecked Sendable {
     public func availability(of id: UUID) -> MediaAvailability {
         lock.lock()
         if failed.contains(id) { lock.unlock(); return .failed("The file is missing or could not be opened.") }
+        if let name = locations[id]?.liveName {          // MEDIA-004a: a live source never "fails": a lost one holds its last frame (see `liveStatus`)
+            let used = slots.values.contains { $0.assetID == id } || liveObjectNames[id] != nil
+            let receiver = liveLeases[name]?.receiver
+            lock.unlock()
+            guard used else { return .notOpen }
+            return (receiver?.snapshot().hasReceived ?? false) ? .delivering : .starting
+        }
         let held = slots.values.filter { $0.assetID == id }
         let stillReady = stills[id] != nil
         let stillDecoding = decoding.contains(id)
@@ -220,6 +269,7 @@ public final class MediaRegistry: @unchecked Sendable {
         guard let layer else {
             lock.lock(); let old = slots.removeValue(forKey: slot); lock.unlock()
             old?.source?.stop()
+            if let held = old?.liveName, let asset = old?.assetID { releaseLive(held, for: asset) }          // MEDIA-004a
             return
         }
         let id = layer.selection.assetID
@@ -233,6 +283,10 @@ public final class MediaRegistry: @unchecked Sendable {
             return
         }
         existing?.source?.stop()
+        if let held = existing?.liveName {              // MEDIA-004a: a live slot that is replaced lets go of its receiver first
+            lock.lock(); slots[slot] = nil; lock.unlock()
+            releaseLive(held, for: existing?.assetID ?? id)
+        }
         guard let location, location.kind == layer.selection.kind else {
             markFailed(id, closing: slot)
             return
@@ -262,6 +316,10 @@ public final class MediaRegistry: @unchecked Sendable {
         case .image:
             lock.lock(); slots[slot] = Slot(assetID: id, source: nil); lock.unlock()
             requestStill(id, url: location.url)
+        case .live:
+            let name = location.liveName ?? ""
+            lock.lock(); slots[slot] = Slot(assetID: id, source: nil, liveName: name); failed.remove(id); lock.unlock()
+            acquireLive(name, for: id)
         case .audio:
             markFailed(id, closing: slot)
         }
@@ -287,18 +345,30 @@ public final class MediaRegistry: @unchecked Sendable {
     public func closeAll() {
         lock.lock()
         let open = slots.values.compactMap(\.source)
+        let leased = slots.values.compactMap { slot in slot.liveName.map { ($0, slot.assetID) } }
+            + liveObjectNames.map { ($0.value, $0.key) } + (livePreview.map { [($0.name, $0.assetID)] } ?? [])
         slots.removeAll()
         stills.removeAll()
         failed.removeAll()
+        liveObjectNames.removeAll()
+        livePreview = nil
         lock.unlock()
         for source in open { source.stop() }
+        for (name, id) in leased { releaseLive(name, for: id) }          // MEDIA-004a
         objectVideos.closeAll()          // UI-007c
     }
 
     // MARK: Render side
 
     /// UI-007c: the newest frame of the clip a video object names, or nil when there is none yet. Never opens a file and never waits.
-    public func currentObjectPixelBuffer(for assetID: UUID) -> CVPixelBuffer? { objectVideos.pixelBuffer(for: assetID) }
+    public func currentObjectPixelBuffer(for assetID: UUID) -> CVPixelBuffer? {
+        lock.lock()
+        let liveName = liveObjectNames[assetID]          // MEDIA-004a: a live item as a video object
+        let lease = liveName.flatMap { liveLeases[$0] }
+        lock.unlock()
+        if liveName != nil { return lease?.receiver?.latestPixelBuffer() }
+        return objectVideos.pixelBuffer(for: assetID)
+    }
 
     /// The frame to draw for `media` in `layer`, or nil when there is none yet (still decoding, player not ready,
     /// file unavailable, or the media is not what that layer currently holds). Never opens a file and never waits.
@@ -310,6 +380,10 @@ public final class MediaRegistry: @unchecked Sendable {
             let source = slot.source
             lock.unlock()
             return source?.latestPixelBuffer()
+        case .live:
+            let lease = slot.liveName.flatMap { liveLeases[$0] }
+            lock.unlock()
+            return lease?.receiver?.latestPixelBuffer()          // a reference to the newest frame: no copy, no wait
         case .image:
             useCounter += 1
             let counter = useCounter
@@ -357,4 +431,133 @@ public final class MediaRegistry: @unchecked Sendable {
 
     /// Number of decoded stills held (tests and diagnostics).
     public var decodedStillCount: Int { lock.lock(); defer { lock.unlock() }; return stills.count }
+}
+
+
+// MARK: Live sources (MEDIA-004a)
+
+extension MediaRegistry {
+    /// Called when the state of a live item changes (a receiver opened, connected, lost, came back) and with nil when its last use let go. May run on
+    /// any thread. A live source being lost never takes anything off a layer: the last frame stays.
+    public func setOnLiveStatusChange(_ handler: (@Sendable (UUID, LiveSourceStatus?) -> Void)?) {
+        lock.lock(); liveStatusChanged = handler; lock.unlock()
+    }
+
+    /// The status of a live item that something uses now; nil when nothing does (or the item is not live).
+    public func liveStatus(of assetID: UUID) -> LiveSourceStatus? {
+        lock.lock()
+        let name = locations[assetID]?.liveName
+        let lease = name.flatMap { liveLeases[$0] }
+        lock.unlock()
+        guard let name, let lease else { return nil }
+        return Self.status(of: lease, name: name)
+    }
+
+    /// `liveStatus` for every live item in use.
+    public func liveStatusSnapshot() -> [UUID: LiveSourceStatus] {
+        lock.lock()
+        let ids = locations.compactMap { $0.value.liveName == nil ? nil : $0.key }
+        lock.unlock()
+        var out: [UUID: LiveSourceStatus] = [:]
+        for id in ids { if let status = liveStatus(of: id) { out[id] = status } }
+        return out
+    }
+
+    /// How many receivers are open now (a source used twice counts once).
+    public var openLiveReceiverCount: Int { lock.lock(); defer { lock.unlock() }; return liveLeases.values.filter { $0.receiver != nil }.count }
+
+    /// MEDIA-004a: the live items used as video objects by the screens' scenes. Opens a receiver for each new one and lets go of the ones no longer named.
+    /// Control side only. The caller leaves the set as it was while the objects are only hidden (Blackout, Clear), as it does for object videos.
+    public func applyLiveObjects(_ assetIDs: Set<UUID>) {
+        lock.lock()
+        let current = liveObjectNames
+        let wanted = assetIDs.compactMap { id in locations[id]?.liveName.map { (id, $0) } }
+        lock.unlock()
+        let wantedIDs = Set(wanted.map { $0.0 })
+        for (id, name) in current where !wantedIDs.contains(id) {
+            lock.lock(); liveObjectNames[id] = nil; lock.unlock()
+            releaseLive(name, for: id)
+        }
+        for (id, name) in wanted where current[id] == nil {
+            lock.lock(); liveObjectNames[id] = name; lock.unlock()
+            acquireLive(name, for: id)
+        }
+    }
+
+    /// MEDIA-004a: the live item the Media tab's preview shows now (nil for none). One at a time; opening it is a use like any other.
+    public func setLivePreview(_ assetID: UUID?) {
+        lock.lock()
+        let old = livePreview
+        let name = assetID.flatMap { locations[$0]?.liveName }
+        if let assetID, let name { livePreview = (assetID, name) } else { livePreview = nil }
+        let unchanged = old?.assetID == livePreview?.assetID
+        lock.unlock()
+        if unchanged { return }
+        if let old { releaseLive(old.name, for: old.assetID) }
+        if let assetID, let name { acquireLive(name, for: assetID) }
+    }
+
+    /// The newest frame of a live item that something uses (the preview, a layer), by item. Only looks up.
+    public func livePixelBuffer(for assetID: UUID) -> CVPixelBuffer? {
+        lock.lock()
+        let lease = locations[assetID]?.liveName.flatMap { liveLeases[$0] }
+        lock.unlock()
+        return lease?.receiver?.latestPixelBuffer()
+    }
+
+    fileprivate func acquireLive(_ name: String, for assetID: UUID) {
+        lock.lock()
+        if let lease = liveLeases[name] { lease.uses += 1; lock.unlock(); notifyLive(name); return }
+        lock.unlock()
+        let receiver = try? liveBoundary.openReceiver(sourceName: name)       // never blocks (the boundary's rule); outside the lock all the same
+        let lease = LiveLease(name: name, receiver: receiver, openedAt: liveClock())
+        lock.lock()
+        if let existing = liveLeases[name] {
+            existing.uses += 1
+            lock.unlock()
+            receiver?.close()
+            notifyLive(name)
+            return
+        }
+        lease.uses = 1
+        liveLeases[name] = lease
+        lock.unlock()
+        receiver?.setOnStateChange { [weak self] _ in self?.notifyLive(name) }
+        notifyLive(name)
+    }
+
+    fileprivate func releaseLive(_ name: String, for assetID: UUID) {
+        lock.lock()
+        guard let lease = liveLeases[name] else { lock.unlock(); return }
+        lease.uses -= 1
+        let gone = lease.uses <= 0
+        if gone { liveLeases[name] = nil }
+        lock.unlock()
+        if gone {
+            lease.receiver?.setOnStateChange(nil)
+            lease.receiver?.close()
+        }
+        notifyLive(name)
+    }
+
+    /// Tells the handler about every registered item with this source name.
+    private func notifyLive(_ name: String) {
+        lock.lock()
+        let handler = liveStatusChanged
+        let ids = locations.filter { $0.value.liveName == name }.map { $0.key }
+        let lease = liveLeases[name]
+        lock.unlock()
+        guard let handler else { return }
+        let status = lease.map { Self.status(of: $0, name: name) }
+        for id in ids { handler(id, status) }
+    }
+
+    private static func status(of lease: LiveLease, name: String) -> LiveSourceStatus {
+        guard let receiver = lease.receiver else {
+            return LiveSourceStatus(sourceName: name, state: .connecting, hasReceived: false, openedAt: lease.openedAt)
+        }
+        let snap = receiver.snapshot()
+        return LiveSourceStatus(sourceName: name, state: snap.state, hasReceived: snap.hasReceived, openedAt: lease.openedAt,
+                                width: snap.width, height: snap.height, frameRate: snap.frameRate)
+    }
 }

@@ -34,7 +34,7 @@ public enum MediaDockTab: String, CaseIterable, Identifiable, Sendable {
     public func includes(_ kind: MediaKind) -> Bool {
         switch self {
         case .backgrounds: kind != .audio
-        case .videos: kind == .video
+        case .videos: kind == .video || kind == .live          // MEDIA-004a: a live source is used wherever a video is
         case .images: kind == .image
         case .audio: kind == .audio
         }

@@ -183,7 +183,7 @@ private struct MediaSidebar: View {
     }
 
     private static func symbol(_ kind: MediaKind?) -> String {
-        switch kind { case nil: "square.grid.2x2"; case .video?: "film"; case .image?: "photo"; case .audio?: "music.note" }
+        switch kind { case nil: "square.grid.2x2"; case .video?: "film"; case .image?: "photo"; case .audio?: "music.note"; case .live?: "dot.radiowaves.left.and.right" }
     }
 }
 
@@ -193,6 +193,7 @@ private struct MediaCentre: View {
     let app: AppModel
     @Bindable var media: MediaModel
     @Binding var listMode: Bool
+    @State private var showLivePicker = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -200,6 +201,7 @@ private struct MediaCentre: View {
             MediaBinPanel(app: app, media: media, listMode: listMode)
             MediaStrip(app: app, media: media, preview: app.binPreview)
         }
+        .sheet(isPresented: $showLivePicker) { LiveSourcePickerSheet(app: app, picker: app.livePicker) }          // MEDIA-004a
     }
 
     /// The design's `.bar`: padding 8 x 14, the title (17 / 700), then Import, the layer choice and the grid / list switch at the right.
@@ -218,6 +220,16 @@ private struct MediaCentre: View {
                 .buttonStyle(HeaderButtonStyle())
                 .wfRect("media.bar.import", size: 12, weight: 500, radius: Radius.md)
                 .help("Add pictures, videos and sound to the bin (or drop files here)")
+                // MEDIA-004a: shown only where this build can connect (a packaged build with no bridge offers nothing). A missing runtime shows its message in the sheet.
+                if app.livePicker.entry.isShown {
+                    Button { showLivePicker = true } label: {
+                        HStack(spacing: 6) { Image(systemName: "dot.radiowaves.left.and.right").frame(width: 15, height: 15); Text("Add live source\u{2026}").wfLine() }
+                    }
+                    .buttonStyle(HeaderButtonStyle())
+                    .wfRect("media.bar.live", size: 12, weight: 500, radius: Radius.md)
+                    .help("Add a video that arrives over the network. It plays where a video plays.")
+                    .accessibilityLabel("Add live source")
+                }
                 // UI-003: the same choice as the Show dock. It decides what a double-click on a tile does.
                 WFSegmented(items: MediaLayerChoice.allCases.map { .init(value: $0, title: $0 == .background ? "\($0.title) layer" : $0.title, label: "\($0.title) layer") },
                             selection: Binding(get: { app.ui.dockLayer }, set: { app.ui.dockLayer = $0 }),

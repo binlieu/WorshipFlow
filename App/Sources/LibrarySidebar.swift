@@ -471,7 +471,7 @@ struct LibrarySidebar: View {
     }
 
     static func symbol(for kind: MediaKind) -> String {
-        switch kind { case .video: "film"; case .image: "photo"; case .audio: "waveform" }
+        switch kind { case .video: "film"; case .image: "photo"; case .audio: "waveform"; case .live: "dot.radiowaves.left.and.right" }
     }
 
     static func summary(_ spec: CountdownSpec) -> String {

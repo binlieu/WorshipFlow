@@ -244,10 +244,12 @@ public enum MediaLayerSlot: String, Sendable, Equatable, Codable, Hashable, Case
 public enum SceneMedia: Sendable, Equatable, Codable, Hashable {
     case video(UUID)
     case image(UUID)
+    /// MEDIA-004a: a live source; its frame is the receiver's newest.
+    case live(UUID)
 
     public var assetID: UUID {
         switch self {
-        case .video(let id), .image(let id): return id
+        case .video(let id), .image(let id), .live(let id): return id
         }
     }
 }

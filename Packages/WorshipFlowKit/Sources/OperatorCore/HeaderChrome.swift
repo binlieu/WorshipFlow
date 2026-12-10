@@ -104,12 +104,19 @@ public enum MediaBinCategories {
         case .video?: "Videos"
         case .image?: "Pictures"
         case .audio?: "Sound"
+        case .live?: "Live sources"          // MEDIA-004a: not a category of its own; the Videos category holds live sources too
         }
     }
 
     public static func entries(kinds: [MediaKind]) -> [Entry] {
         let all: [MediaKind?] = [nil, .video, .image, .audio]
-        return all.map { k in Entry(title: title(for: k), kind: k, count: k == nil ? kinds.count : kinds.filter { $0 == k }.count) }
+        return all.map { k in Entry(title: title(for: k), kind: k, count: k == nil ? kinds.count : kinds.filter { Self.belongs($0, to: k) }.count) }
+    }
+
+    /// MEDIA-004a: a live source is listed under Videos, as it is used wherever a video is.
+    public static func belongs(_ kind: MediaKind, to category: MediaKind?) -> Bool {
+        guard let category else { return true }
+        return kind == category || (category == .video && kind == .live)
     }
 }
 

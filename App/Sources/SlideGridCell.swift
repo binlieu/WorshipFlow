@@ -142,5 +142,5 @@ extension View {
 
 extension MediaAsset {
     /// The symbol in a bin tile's drag label.
-    var dragSymbol: String { kind == .video ? "film" : (kind == .audio ? "music.note" : "photo") }
+    var dragSymbol: String { kind == .video ? "film" : (kind == .audio ? "music.note" : (kind == .live ? "dot.radiowaves.left.and.right" : "photo")) }
 }

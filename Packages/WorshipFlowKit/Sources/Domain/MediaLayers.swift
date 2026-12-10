@@ -58,13 +58,14 @@ public struct MediaSelection: Sendable, Equatable, Codable, Hashable {
         return copy
     }
 
-    /// Only pictures and video are drawn. Audio never becomes a visual layer.
-    public var isVisual: Bool { kind == .image || kind == .video }
+    /// Only pictures, video and live sources are drawn. Audio never becomes a visual layer.
+    public var isVisual: Bool { kind == .image || kind == .video || kind == .live }
 
     var sceneMedia: SceneMedia? {
         switch kind {
         case .video: return .video(assetID)
         case .image: return .image(assetID)
+        case .live: return .live(assetID)
         case .audio: return nil
         }
     }

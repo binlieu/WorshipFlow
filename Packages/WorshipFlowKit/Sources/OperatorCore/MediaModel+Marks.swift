@@ -45,6 +45,9 @@ extension MediaModel {
         case .image:
             report("\"\(asset.name)\" is a picture. It has no time to mark.")
             return nil
+        case .live:
+            report("\"\(asset.name)\" is a live source. It has no clip to mark: it plays as it arrives.")
+            return nil
         }
     }
 

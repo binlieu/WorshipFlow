@@ -85,11 +85,12 @@ extension ProgramPackageContents {
         if let clash = document.themes.first(where: { builtInIDs.contains($0.id) }) {
             throw ProgramPackageError.builtInThemeClash(describe(clash.name))
         }
-        var referenced: [String] = document.mediaAssets.map(\.file)
+        // MEDIA-004a: a live source's `file` is the source's name, not a path into the package: nothing to find, nothing unsafe to open.
+        var referenced: [String] = document.mediaAssets.filter { $0.kind != .live }.map(\.file)
         for theme in document.themes { if case .image(let path) = theme.background { referenced.append(path) } }
         for slide in document.presentations.flatMap(\.slides) {
             for object in slide.objects { if case .image(let image) = object.content { referenced.append(image.path) } }
-            if let background = slide.background { referenced.append(background.file) }
+            if let background = slide.background, background.kind != .live { referenced.append(background.file) }
         }
         for path in referenced {
             guard ProgramPathRules.isSafePackagePath(path) else { throw ProgramPackageError.unsafePath(describe(path)) }

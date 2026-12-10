@@ -23,7 +23,7 @@ extension MediaModel {
             repeat {
                 guard let self else { return }
                 self.offlineAgain = false
-                let list = self.assets, available = self.isAvailable, limit = self.offlineCheckLimit
+                let list = self.assets.filter { $0.kind != .live }, available = self.isAvailable, limit = self.offlineCheckLimit          // MEDIA-004a: a live source is not a file
                 let signature = MediaOffline.Signature(paths: list.map(\.path), volumes: self.mountedVolumes())
                 var probes: [(volume: String, items: [MediaAsset])] = []
                 var unread: Set<UUID> = []
@@ -69,7 +69,7 @@ extension MediaModel {
 
     /// The app came forward: checks only if the bin or the connected disks changed since the last check, or that check is old.
     public func refreshOfflineOnActivation() async {
-        let signature = MediaOffline.Signature(paths: assets.map(\.path), volumes: mountedVolumes())
+        let signature = MediaOffline.Signature(paths: assets.filter { $0.kind != .live }.map(\.path), volumes: mountedVolumes())
         guard MediaOffline.shouldCheckOnActivation(last: lastOfflineCheck, now: offlineClock(), signature: signature) else { return }
         await refreshOffline()
     }

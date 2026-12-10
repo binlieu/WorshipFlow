@@ -36,7 +36,8 @@ struct MediaBinPanel: View {
                 } else if listMode {
                     LazyVStack(spacing: 2) {
                         ForEach(shownAssets) { asset in
-                            MediaListRow(asset: asset, selected: selected == asset.id, live: live(asset), offline: media.offlineIDs.contains(asset.id))
+                            MediaListRow(asset: asset, selected: selected == asset.id, live: live(asset), offline: media.offlineIDs.contains(asset.id),
+                                         liveStatus: media.liveStatuses[asset.id])
                                 .modifier(Interaction(panel: self, asset: asset))
                         }
                     }
@@ -45,7 +46,8 @@ struct MediaBinPanel: View {
                         ForEach(Array(shownAssets.enumerated()), id: \.element.id) { index, asset in
                             MediaTile(index: index, asset: asset, isBackground: media.layerParts.background?.selection.assetID == asset.id,
                                       isForeground: media.layerParts.foreground?.selection.assetID == asset.id,
-                                      isSelected: selected == asset.id, isLive: live(asset), isOffline: media.offlineIDs.contains(asset.id))
+                                      isSelected: selected == asset.id, isLive: live(asset), isOffline: media.offlineIDs.contains(asset.id),
+                                      liveStatus: media.liveStatuses[asset.id])
                                 .modifier(Interaction(panel: self, asset: asset))
                         }
                     }
@@ -212,6 +214,8 @@ struct MediaTile: View {
     var isLive = false
     /// UI-006d: the file cannot be read now (a disk not connected, a file moved). A warning mark; Locate... is in the menu and the callout.
     var isOffline = false
+    /// MEDIA-004a: for a live item, how it is doing; the tile words it ("Live", "Lost", "Not found", "Connecting") at each tick.
+    var liveStatus: LiveSourceStatus?
     @State private var result: MediaThumbnails.Result?
 
     var body: some View {
@@ -223,13 +227,20 @@ struct MediaTile: View {
                 .clipShape(RoundedRectangle(cornerRadius: Radius.sm))
                 .wfRect("media.tile.\(index).thumb", radius: Radius.sm)
                 .overlay(alignment: .topLeading) {
-                    Image(systemName: asset.kind == .video ? "film" : (asset.kind == .audio ? "music.note" : "photo")).font(.wf(11)).foregroundStyle(.white)
+                    Image(systemName: asset.kind == .video ? "film" : (asset.kind == .audio ? "music.note" : (asset.kind == .live ? "dot.radiowaves.left.and.right" : "photo"))).font(.wf(11)).foregroundStyle(.white)
                         .frame(width: 12, height: 12).padding(2)
                         .background(.black.opacity(0.55), in: RoundedRectangle(cornerRadius: Radius.sm))
                         .wfRect("media.tile.\(index).kind", radius: Radius.sm).padding(5)
                 }
                 .overlay(alignment: .bottomTrailing) {
-                    if let d = asset.duration, asset.kind != .image {
+                    if asset.kind == .live {
+                        // MEDIA-004a: the badge is the source's state: Live, Lost, Not found or Connecting. Never red: red is only for on air.
+                        TimelineView(.periodic(from: .now, by: 1)) { _ in
+                            Text(liveStatus?.badge(at: AppLiveSources.now()) ?? "Live source").font(.wf(10, .semibold)).wfLine(14).padding(.horizontal, 4)
+                                .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: Radius.xs)).foregroundStyle(.white)
+                        }
+                        .padding(5)
+                    } else if let d = asset.duration, asset.kind != .image {
                         Text(Self.clock(d)).font(.wfMono(10, .semibold)).wfLine(14).padding(.horizontal, 4)
                             .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: Radius.xs)).foregroundStyle(.white)
                             .wfRect("media.tile.\(index).dur", size: 10, weight: 600, radius: Radius.xs).padding(5)
@@ -268,9 +279,9 @@ struct MediaTile: View {
             case .image(let picture)?:
                 Image(decorative: picture.image, scale: 1).resizable().aspectRatio(contentMode: .fill)
             case .failed?:
-                Image(systemName: asset.kind == .audio ? "waveform" : "exclamationmark.triangle").font(.wfTitle2).foregroundStyle(Tok.muted)
+                Image(systemName: asset.kind == .audio ? "waveform" : (asset.kind == .live ? "dot.radiowaves.left.and.right" : "exclamationmark.triangle")).font(.wfTitle2).foregroundStyle(Tok.muted)
             case nil:
-                if asset.kind == .audio { Image(systemName: "waveform").font(.wfTitle2).foregroundStyle(Tok.muted) } else { ProgressView().controlSize(.small) }
+                if asset.kind == .audio || asset.kind == .live { Image(systemName: "waveform").font(.wfTitle2).foregroundStyle(Tok.muted) } else { ProgressView().controlSize(.small) }
             }
         }
     }
@@ -286,14 +297,16 @@ struct MediaListRow: View {
     let selected: Bool
     let live: Bool
     var offline = false
+    /// MEDIA-004a: how a live item is doing.
+    var liveStatus: LiveSourceStatus?
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: asset.kind == .video ? "film" : (asset.kind == .audio ? "music.note" : "photo")).font(.wf(13)).frame(width: 15, height: 15)
+            Image(systemName: asset.kind == .video ? "film" : (asset.kind == .audio ? "music.note" : (asset.kind == .live ? "dot.radiowaves.left.and.right" : "photo"))).font(.wf(13)).frame(width: 15, height: 15)
             Text(asset.name).font(.wf(13)).lineLimit(1).truncationMode(.middle).wfLine()
             if offline { Image(systemName: "exclamationmark.triangle.fill").font(.wf(11)).foregroundStyle(Tok.warning).help("This file cannot be read now") }
             Spacer(minLength: 8)
-            Text(asset.kind == .video ? "Video" : (asset.kind == .audio ? "Sound" : "Picture")).font(.wf(11)).foregroundStyle(Tok.muted).wfLine()
+            Text(asset.kind == .video ? "Video" : (asset.kind == .audio ? "Sound" : (asset.kind == .live ? (liveStatus?.badge(at: AppLiveSources.now()) ?? "Live source") : "Picture"))).font(.wf(11)).foregroundStyle(Tok.muted).wfLine()
             Text(asset.duration.map(MediaTile.clock) ?? "").font(.wfMono(11)).foregroundStyle(Tok.muted).wfLine().frame(width: 48, alignment: .trailing)
         }
         .padding(.horizontal, 8).frame(height: 28)

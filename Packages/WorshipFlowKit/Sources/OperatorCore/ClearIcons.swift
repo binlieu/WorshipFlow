@@ -45,8 +45,8 @@ public struct ClearIconState: Equatable, Sendable {
     public var tooltip: String
 
     public static func state(for icon: ClearIcon, live: ClearLiveState) -> ClearIconState {
-        func word(_ kind: MediaKind) -> String { kind == .video ? "video" : "picture" }
-        func glyph(_ kind: MediaKind) -> ClearGlyph { kind == .video ? .film : .photo }
+        func word(_ kind: MediaKind) -> String { kind == .video || kind == .live ? "video" : "picture" }          // MEDIA-004a: a live source is a video here
+        func glyph(_ kind: MediaKind) -> ClearGlyph { kind == .video || kind == .live ? .film : .photo }
         func layer(_ title: String, _ key: String, _ kind: MediaKind?, _ name: String?, plain: ClearGlyph) -> ClearIconState {
             guard let kind else { return ClearIconState(enabled: false, glyph: plain, tooltip: "Clear \(title): nothing live, \(key)") }
             let named = (name?.isEmpty ?? true) ? "" : ": \(name!)"

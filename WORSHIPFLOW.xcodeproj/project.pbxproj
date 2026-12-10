@@ -135,6 +135,7 @@
 		FE6620B4CED48BF0F7DB3300 /* CuesControlInputs.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBE40339A5D9BF1D0E036D63 /* CuesControlInputs.swift */; };
 		FEFAA1D9FD9A70C527806951 /* SectionOrderSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F71BC1E2C82D2515656494C /* SectionOrderSheet.swift */; };
 		FF51555D896D21DE037B9CC8 /* ToolbarTimersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6862694E560546A6DA8686B /* ToolbarTimersView.swift */; };
+		FFAAE6FBC9DE8EF643C41E15 /* LiveSourceSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F91771C4C4149214CBFA368 /* LiveSourceSupport.swift */; };
 		FFB6A960780DA6CCD5E3BB9D /* HardwareTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C72744D9DC0784C43722F32A /* HardwareTestSupport.swift */; };
 /* End PBXBuildFile section */
 
@@ -185,6 +186,7 @@
 		62B92F7C5A35BA9A5018EC9F /* MediaLocate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaLocate.swift; sourceTree = "<group>"; };
 		698956DCEA726C3B3C7E8BAA /* EditUI007cCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditUI007cCapture.swift; sourceTree = "<group>"; };
 		6B279AA2C0D0488616F667A7 /* ScriptureTranslationsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScriptureTranslationsView.swift; sourceTree = "<group>"; };
+		6F91771C4C4149214CBFA368 /* LiveSourceSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveSourceSupport.swift; sourceTree = "<group>"; };
 		7149ECD4043A4035CAA9F4FF /* DesignTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignTokens.swift; sourceTree = "<group>"; };
 		7166181C03E3555D4CD67FBC /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		7285E0D919931E1DEA1E543A /* StageFeaturesSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StageFeaturesSnapshot.swift; sourceTree = "<group>"; };
@@ -343,6 +345,7 @@
 				B36AA73E84201C50ABD9A260 /* InterFont.swift */,
 				B4324BEB75E64640972B783F /* LibrarySidebar.swift */,
 				7904015CE5BD7D12564A3BED /* LiveScenes.swift */,
+				6F91771C4C4149214CBFA368 /* LiveSourceSupport.swift */,
 				3E820F86A4CC07B5F37F419C /* MediaAudioColumn.swift */,
 				EC10504886ECA9564D6B7B21 /* MediaBinPanel.swift */,
 				005F7E8B7F1A0AA5D86B07DD /* MediaClearButtons.swift */,
@@ -607,6 +610,7 @@
 				41BFC3488FEE9799D5694D59 /* InterFont.swift in Sources */,
 				9275B5E30DC0B915F50D7864 /* LibrarySidebar.swift in Sources */,
 				631FD0758865268C55AA2A43 /* LiveScenes.swift in Sources */,
+				FFAAE6FBC9DE8EF643C41E15 /* LiveSourceSupport.swift in Sources */,
 				73D023AE78CE82979FF0E86E /* MediaAudioColumn.swift in Sources */,
 				290CEB4FB2133C90AC582AEC /* MediaBinPanel.swift in Sources */,
 				61A932267E46A8B2C6777FF5 /* MediaClearButtons.swift in Sources */,

@@ -4,6 +4,8 @@ import Foundation
 
 public enum MediaKind: String, Sendable, Equatable, Codable, Hashable, CaseIterable {
     case image, video, audio
+    /// MEDIA-004a: a video that arrives over the network. The item's `path` is the source's name; it has no file, bookmark, length or marks.
+    case live
 }
 
 public struct MediaAsset: Sendable, Equatable, Codable, Hashable, Identifiable {

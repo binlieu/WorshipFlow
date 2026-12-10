@@ -16,7 +16,7 @@ public enum MediaThumbnailer {
         switch kind {
         case .image: return try stillThumbnail(url, limit: limit)
         case .video: return try await videoPoster(url, limit: limit)
-        case .audio: throw MediaProbeError.unsupported(url.path)
+        case .audio, .live: throw MediaProbeError.unsupported(url.path)          // MEDIA-004a: a live source has no file to take a poster from
         }
     }
 

@@ -135,7 +135,9 @@ enum ProgramSnapshot {
             if let own = slide.content.background {
                 if let asset = binAssets[own.assetID] {
                     references.assets.append(asset.id)
-                    background = .init(assetID: asset.id, kind: own.kind, duration: own.duration, file: try await collector.reference(asset.path))
+                    // MEDIA-004a: a live source is named, not copied.
+                    background = .init(assetID: asset.id, kind: own.kind, duration: own.duration,
+                                       file: asset.kind == .live ? asset.path : try await collector.reference(asset.path))
                 } else {
                     references.lostBackgrounds += 1
                 }

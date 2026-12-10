@@ -70,7 +70,7 @@ final class MediaThumbnails {
         if let hit = cache[asset.id] { return hit }
         if let task = running[asset.id] { return await task.value }
         let task = Task.detached(priority: .utility) { () -> Result in
-            guard asset.kind != .audio else { return .failed }
+            guard asset.kind != .audio, asset.kind != .live else { return .failed }          // MEDIA-004a: a live source has no file to take a picture from
             let access = MediaAccess.open(asset)
             defer { access.stop() }
             do { return .image(PreviewImage(image: try await MediaThumbnailer.thumbnail(url: access.url, kind: asset.kind, maxPixelSize: 320))) }

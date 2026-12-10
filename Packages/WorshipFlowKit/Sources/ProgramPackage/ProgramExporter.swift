@@ -77,7 +77,9 @@ public enum ProgramExporter {
                 JSONValue.parse(m.actions).map { ProgramDocument.MarkerEntry(id: m.id, time: m.time, name: m.name, actions: $0) }
             }
             assetEntries.append(ProgramDocument.AssetEntry(id: asset.id, name: asset.name, kind: asset.kind, duration: asset.duration,
-                                       pixelWidth: asset.pixelWidth, pixelHeight: asset.pixelHeight, file: try await collector.reference(asset.path),
+                                       pixelWidth: asset.pixelWidth, pixelHeight: asset.pixelHeight,
+                                       // MEDIA-004a: a live source travels as its name only (in `file`, which is then not a package path): there is no file to copy.
+                                       file: asset.kind == .live ? asset.path : try await collector.reference(asset.path),
                                        markIn: asset.markIn, markOut: asset.markOut, markers: markers))
         }
         if wanted.count > assets.count { warnings.append("A slide action plays a media item that is not in this library; it was left out.") }

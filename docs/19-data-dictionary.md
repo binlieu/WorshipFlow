@@ -418,3 +418,7 @@ The program package (`docs/features/LIB-005-program-export-import.md`) carries t
 
 - `program.json` `formatVersion`: 2 for packages written from FIX-AC on (may hold video objects, marks and markers); 1 is still read; above 2 is refused as newer.
 - Library state key `scripture.bundledOffered`: JSON array of lower-case file stems of bundled translation files already offered (written when one is imported, or when the library already had the id). No table, no migration.
+
+## MEDIA-004a
+
+`mediaAsset.kind` may be `live` (from v16): `path` holds the source's name (verbatim, up to 256 characters), `bookmark`, `duration`, `pixelWidth`, `pixelHeight`, `markIn`, `markOut` are NULL; marks and markers are refused. Migration `v16`: no table or column change; it only makes older builds refuse the library. `program.json`: for `mediaAssets[].kind == "live"` and a slide background of kind `live`, `file` is the source's name, not a package path, and is not listed in `media`.

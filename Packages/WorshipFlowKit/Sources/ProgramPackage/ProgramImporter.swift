@@ -198,7 +198,7 @@ enum ProgramImportWriter {
             let label = Self.label(asset.name)
             if let existing = try String.fetchOne(db, sql: "SELECT id FROM mediaAsset WHERE path = ?", arguments: [path]) {
                 if let id = UUID(uuidString: existing) { assetIDMap[asset.id] = id }
-                var warning = "The media item \(label) uses a file that is already in the media bin under another entry; it was not added again."
+                var warning = "The media item \(label) uses \(asset.kind == .live ? "a live source" : "a file") that is already in the media bin under another entry; it was not added again."
                 // The entry that is there keeps its own marks and markers; the package's are not merged in, and the result says so.
                 var parts: [String] = []
                 if asset.markIn != nil || asset.markOut != nil { parts.append("marks") }
@@ -221,6 +221,10 @@ enum ProgramImportWriter {
                     if !markers.isEmpty { parts.append("\(markers.count) marker\(markers.count == 1 ? "" : "s")") }
                     result.warnings.append("The media item \(label) is \(what), so \(parts.joined(separator: " and ")) from the package were not imported.")
                 }
+                markIn = nil; markOut = nil; markers = []
+            case .live:
+                // MEDIA-004a: a live source has no time to mark. Its name is `file`; the item reports "not found" on a Mac where that source is not on the network.
+                if hadMarks || !markers.isEmpty { result.warnings.append("The media item \(label) is a live source, so its marks and markers from the package were not imported.") }
                 markIn = nil; markOut = nil; markers = []
             case .video:
                 if let i = markIn, let o = markOut, i >= o {

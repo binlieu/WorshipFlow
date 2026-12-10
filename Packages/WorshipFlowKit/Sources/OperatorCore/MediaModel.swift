@@ -133,6 +133,8 @@ public final class MediaModel {
     public internal(set) var collections = MediaCollections()
     /// The collection the bin shows instead of a kind; nil shows `kindFilter`'s kind.
     public var collectionFilter: UUID?
+    /// MEDIA-004a: how each live item that something uses is doing (the app copies the registry's report here). An item nothing uses has no entry.
+    public internal(set) var liveStatuses: [UUID: LiveSourceStatus] = [:]
     /// Bin items whose file cannot be read now, as the last check found them.
     public internal(set) var offlineIDs: Set<UUID> = []
     /// The callout's words for them, worked out where the file system is read (off the main thread). Nil when nothing is offline.
@@ -153,7 +155,7 @@ public final class MediaModel {
     public var visibleAssets: [MediaAsset] {
         if let collectionFilter, collections.collection(collectionFilter) != nil { return collections.assets(in: collectionFilter, from: assets) }      // UI-006d
         guard let kindFilter else { return assets }
-        return assets.filter { $0.kind == kindFilter }
+        return assets.filter { MediaBinCategories.belongs($0.kind, to: kindFilter) }          // MEDIA-004a: Videos lists live sources too
     }
 
     public func asset(_ id: UUID) -> MediaAsset? {
@@ -230,7 +232,7 @@ public final class MediaModel {
 
     private func restoreRemembered(_ asset: MediaAsset) {
         pendingBackgroundID = nil
-        guard isAvailable(asset) else {
+        guard asset.kind == .live || isAvailable(asset) else {
             // The choice stays stored, so it comes back when the drive does; this run shows the theme's own background.
             lastError = Self.missingMessage(asset, what: "The background")
             return
@@ -769,7 +771,8 @@ public final class MediaModel {
         guard asset.kind != .audio else {
             return "\"\(asset.name)\" is a sound file. Sound files are kept in the bin but cannot be used as \(use) yet."
         }
-        guard isAvailable(asset) else { return Self.missingMessage(asset, what: "The file") }
+        // MEDIA-004a: a live source has no file to be missing; whether it is on the network is told by its status, and the screens keep its last picture.
+        guard asset.kind == .live || isAvailable(asset) else { return Self.missingMessage(asset, what: "The file") }
         return nil
     }
 

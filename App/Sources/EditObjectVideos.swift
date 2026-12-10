@@ -84,17 +84,17 @@ extension AppModel {
     // MARK: Adding
 
     /// The video clips in the bin, for the Video button.
-    var binVideos: [MediaAsset] { (media?.allAssets ?? []).filter { $0.kind == .video } }
+    var binVideos: [MediaAsset] { (media?.allAssets ?? []).filter { $0.kind == .video || $0.kind == .live } }          // MEDIA-004a: a live source can be a video object
 
     /// Places a clip on the selected slide as a video object (looped, muted), in Edit.
     func insertVideoObject(_ asset: MediaAsset) {
-        guard slideEditor?.slide != nil, asset.kind == .video else { return }
+        guard slideEditor?.slide != nil, asset.kind == .video || asset.kind == .live else { return }
         _ = VideoPosters.shared.path(for: asset)                       // start making its poster now
         slideEditor?.addVideo(mediaID: asset.id)
     }
 
     /// The clip's name in the bin, or nil when the clip is not in the bin (the object then draws nothing, and the inspector says so).
-    func videoTitle(_ mediaID: UUID) -> String? { media?.asset(mediaID).flatMap { $0.kind == .video ? $0.name : nil } }
+    func videoTitle(_ mediaID: UUID) -> String? { media?.asset(mediaID).flatMap { $0.kind == .video || $0.kind == .live ? $0.name : nil } }
 
     // MARK: Playing
 
@@ -102,9 +102,11 @@ extension AppModel {
     /// Opening a file is control-side work, here and now; the render threads only look frames up.
     func syncObjectVideos(_ snapshot: PublishedScenes) {
         var requests: [ObjectVideoRequest] = []
+        var liveItems: Set<UUID> = []
         var seen: Set<UUID> = []
         for profile in profiles where profile.role != .stage {
             for clip in snapshot.scene(forScreen: profile.id).videoObjectLayers where seen.insert(clip.mediaID).inserted {
+                if let asset = media?.asset(clip.mediaID), asset.kind == .live { liveItems.insert(asset.id); continue }          // MEDIA-004a: a live source as a video object
                 guard let asset = media?.asset(clip.mediaID), asset.kind == .video else { continue }
                 requests.append(ObjectVideoRequest(assetID: asset.id, url: ObjectVideoAccess.shared.url(for: asset), loops: clip.loops, muted: clip.muted,
                                                    duration: asset.duration, markIn: asset.markIn, markOut: asset.markOut))   // FIX-Y (L2)
@@ -117,6 +119,7 @@ extension AppModel {
         // (a soak run) a clear is taken as Clear all, as before.
         let silenced = ObjectVideoPlayers.silences(show, clearedAll: workspace?.isClearedAll ?? true)
         mediaRegistry.objectVideos.apply(requests, hidden: held, silenced: silenced)
+        if !held { mediaRegistry.applyLiveObjects(liveItems) }          // hidden (Blackout, Clear) keeps the receivers open, as the clips are kept
         if !held { ObjectVideoAccess.shared.keepOnly(Set(requests.map(\.assetID))) }
         reportObjectVideoProblems()
     }

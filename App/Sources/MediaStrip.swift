@@ -164,6 +164,7 @@ struct MediaStrip: View {
     /// Only what the app knows about the file: the picture size and the length (frame rate and codec are not read).
     private func meta(_ asset: MediaAsset) -> String {
         var parts: [String] = []
+        if asset.kind == .live { parts.append("Live source") }          // MEDIA-004a
         if let w = asset.pixelWidth, let h = asset.pixelHeight { parts.append("\(w)×\(h)") }
         if let d = asset.duration, asset.kind != .image { parts.append(MediaTile.clock(d)) }
         return parts.joined(separator: " · ")
@@ -196,6 +197,9 @@ struct MediaStrip: View {
                             .font(.wfMono(11)).foregroundStyle(Tok.muted).wfLine().wfRect("media.strip.remaining", size: 11, weight: 400)
                     }
                 }
+            } else if asset.kind == .live {
+                LiveStripInfo(app: app, media: media, asset: asset)          // MEDIA-004a: a picture and its state instead of a scrubber (there is nothing to scrub)
+                Spacer(minLength: 0)
             } else {
                 Spacer(minLength: 0)
             }

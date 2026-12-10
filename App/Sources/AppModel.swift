@@ -135,7 +135,9 @@ final class AppModel {
     static let simulatedCardID = "simulated-sdi-duo2"
     @ObservationIgnored private var video: LoopingVideoSource?
     /// Opens and closes the players for the media layers; every output reads frames from it (MEDIA-001).
-    @ObservationIgnored let mediaRegistry = MediaRegistry()
+    @ObservationIgnored let mediaRegistry = MediaRegistry(liveSources: AppLiveSources.boundary)          // MEDIA-004a: the fake in Debug or with --fake-live-source, else "not built"
+    /// MEDIA-004a: the picker behind "Add live source". Its finder runs only while the picker is open.
+    @ObservationIgnored let livePicker = LiveSourcePickerModel(finder: AppLiveSources.boundary.makeFinder(), availability: AppLiveSources.boundary.availability)
     /// Access held to the files of open media layers (a security-scoped bookmark is resolved while its player is open).
     @ObservationIgnored private var mediaAccess: [MediaLayerSlot: (assetID: UUID, access: MediaAccess)] = [:]
     @ObservationIgnored private var knownMediaIDs: Set<UUID> = []
@@ -273,6 +275,11 @@ final class AppModel {
             mediaRegistry.setOnForegroundEnded {
                 Task { @MainActor in AppModel.shared.media?.playerReportedEnd() }
             }
+            // MEDIA-004a: a live source's state (connecting, receiving, lost, back) for the operator. It never touches a layer: a lost source holds its last frame.
+            mediaRegistry.setOnLiveStatusChange { id, status in
+                Task { @MainActor in AppModel.shared.media?.setLiveStatus(status, for: id) }
+            }
+            binPreview?.onLivePreviewChange = { [weak self] id in self?.mediaRegistry.setLivePreview(id) }
             self.media = media
             // UI-007d (CU-33): a marker of a clip playing live runs its actions on the Cues command path (source "marker"). The observer exists only
             // while such a clip plays; it is created here, before the bin loads, so the first read of the bin also reads the markers.
@@ -1137,6 +1144,7 @@ final class AppModel {
             if let held = mediaAccess[slot], held.assetID == id { continue }
             if let held = mediaAccess.removeValue(forKey: slot) { closing.append(held.access) }
             guard let layer, let asset = media?.asset(layer.selection.assetID) else { continue }
+            if asset.kind == .live { mediaRegistry.register(asset); continue }          // MEDIA-004a: a live source has no file to hold access to
             let access = MediaAccess.open(asset)
             mediaAccess[slot] = (asset.id, access)
             mediaRegistry.register(id: asset.id, kind: asset.kind, url: access.url, duration: asset.duration)
@@ -1150,6 +1158,7 @@ final class AppModel {
         let ids = Set(assets.map(\.id))
         for gone in knownMediaIDs.subtracting(ids) { mediaRegistry.unregister(gone) }
         knownMediaIDs = ids
+        for live in assets where live.kind == .live { mediaRegistry.register(live) }          // MEDIA-004a: so a video object or the preview can open it by id
     }
 
     /// Runs only while a layer exists: ends a finished clip, and takes out a layer whose file could not be opened.

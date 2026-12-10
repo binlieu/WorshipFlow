@@ -70,12 +70,12 @@ public final class LibraryStore: Sendable {
 
     /// Reads the file's migration history without writing to it. Nil for a new file, a file that cannot be read this way (the normal
     /// open then reports it as before) or a history this build knows entirely.
-    private static func newerMigration(in url: URL) -> LibraryFromNewerBuildError? {
+    /// `known` is the history this build knows; tests pass a shorter one to stand in for an older build (MEDIA-004a).
+    static func newerMigration(in url: URL, known: [String] = Schema.makeMigrator().migrations) -> LibraryFromNewerBuildError? {
         guard FileManager.default.fileExists(atPath: url.path) else { return nil }
         var config = Configuration()
         config.readonly = true
         guard let queue = try? DatabaseQueue(path: url.path, configuration: config) else { return nil }
-        let known = Schema.makeMigrator().migrations
         let applied: [String] = (try? queue.read { db in
             try db.tableExists("grdb_migrations") ? try String.fetchAll(db, sql: "SELECT identifier FROM grdb_migrations ORDER BY rowid") : []
         }) ?? []

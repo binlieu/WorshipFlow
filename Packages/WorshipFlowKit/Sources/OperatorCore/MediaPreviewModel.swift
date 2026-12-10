@@ -40,6 +40,7 @@ public struct PreviewControls: Equatable, Sendable {
         case .video: PreviewControls(showsPicture: true, showsTransport: true)
         case .audio: PreviewControls(showsPicture: false, showsTransport: true)
         case .image: PreviewControls(showsPicture: true, showsTransport: false)
+        case .live: PreviewControls(showsPicture: true, showsTransport: false)          // MEDIA-004a: no scrubber, loop or speaker: a live source has none yet
         }
     }
 }
@@ -52,7 +53,7 @@ public struct PreviewSendActions: Equatable, Sendable {
 
     public static func available(for kind: MediaKind, showIsLive: Bool) -> PreviewSendActions {
         switch kind {
-        case .video, .image: PreviewSendActions(background: true, foreground: showIsLive, playLive: false)
+        case .video, .image, .live: PreviewSendActions(background: true, foreground: showIsLive, playLive: false)
         case .audio: PreviewSendActions(background: false, foreground: false, playLive: true)
         }
     }
@@ -67,6 +68,9 @@ public final class MediaPreviewModel {
     /// With `--silent-audio` the preview never makes a sound and cannot be unmuted.
     public let silent: Bool
     @ObservationIgnored private let player: any PreviewPlayback
+    /// MEDIA-004a: a live source is previewed through the registry's receiver, not through the file player. Called with the item when the preview
+    /// starts showing one and with nil when it stops. The app opens and closes the receiver.
+    @ObservationIgnored public var onLivePreviewChange: (@MainActor (UUID?) -> Void)?
 
     public init(player: any PreviewPlayback, silent: Bool, startsMuted: Bool = false) {
         self.player = player
@@ -125,10 +129,11 @@ public final class MediaPreviewModel {
             return
         }
         guard next?.id != asset?.id else { return }
-        if asset != nil { player.close() }
+        if asset?.kind == .live { onLivePreviewChange?(nil) } else if asset != nil { player.close() }
         asset = next
         loops = false
         guard let next else { return }
+        if next.kind == .live { onLivePreviewChange?(next.id); return }
         player.open(path: next.path, kind: next.kind)
         isMuted = silent ? true : isMuted
         player.setMuted(isMuted)

@@ -495,3 +495,15 @@ Use a scratch library on both "Macs" (two `--library` files), and a folder stand
 2. Export a program and open it in build 221 or older: the "saved by a newer WorshipFlow (format 2)" message. A package made by build 221 still opens in the new build.
 3. A fresh library on the packaged build: Scripture lists the King James Version with its copyright line; Import still works. Remove it and relaunch: it is not put back.
 4. A library that already has a KJV: unchanged after the first launch of the new build.
+
+## MEDIA-004a (debug build only until the bridge exists)
+
+1. Debug build or `--fake-live-source`, temporary `--library`, `--silent-audio`: Media tab, "Add live source…", the sheet lists "FAKE (Camera 1)" and "FAKE (Slides)"; pick one, Add: a tile with a live icon and the badge "Live source".
+2. Click it: the player strip shows a small changing picture and "Receiving FAKE (Camera 1) · 320×180"; the badge reads "Live" once something uses it.
+3. Take a slide live, double-click the tile (Background layer): the audience screen shows the changing colours behind the words; Foreground layer: over the words, Stop ends it.
+4. With it on the screens press "Fake: drop": a message "Source lost: ... N s ago" appears in every mode, the screens keep the last colour, the badge reads "Lost"; "Fake: return": the colours move again and the message goes without a click.
+5. Add a live source by typing a name nobody sends: after about 5 s "Source not found", nothing on the screens.
+6. Blackout, Clear, Clear all, Clear background, Stop with a live background: as with a video.
+7. Edit, Video button: the live item is offered as a video object; the real screens show it.
+8. Export a program with a live background and import it into a library without it: the item arrives, "Source not found".
+9. A Release build without the flag: no "Add live source…" button; an item imported from a package shows "Not found" (nothing can connect).

@@ -52,7 +52,7 @@ extension LibraryStore {
         return try await writer.write { db in
             guard let kindText = try String.fetchOne(db, sql: "SELECT kind FROM mediaAsset WHERE id = ?", arguments: [id.dbText]) else { throw StoreError.notFound }
             if markIn != nil || markOut != nil {
-                guard MediaKind(rawValue: kindText) != .image else { throw StoreError.invalidValue }
+                guard let kind = MediaKind(rawValue: kindText), kind != .image, kind != .live else { throw StoreError.invalidValue }          // MEDIA-004a: a live source has no time to mark
                 let length = try Double.fetchOne(db, sql: "SELECT duration FROM mediaAsset WHERE id = ?", arguments: [id.dbText])
                 guard MediaMarks.isValid(markIn: markIn, markOut: markOut, length: length) else { throw StoreError.invalidValue }
             }

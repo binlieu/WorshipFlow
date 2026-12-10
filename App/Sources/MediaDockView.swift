@@ -184,10 +184,10 @@ private struct DockTile: View {
                 case .image(let picture)?:
                     Image(decorative: picture.image, scale: 1).resizable().aspectRatio(contentMode: .fill)
                 case .failed?:
-                    Image(systemName: asset.kind == .audio ? "waveform" : "exclamationmark.triangle")
+                    Image(systemName: asset.kind == .audio ? "waveform" : (asset.kind == .live ? "dot.radiowaves.left.and.right" : "exclamationmark.triangle"))
                         .font(.wfTitle2).foregroundStyle(Tok.muted)
                 case nil:
-                    if asset.kind == .audio { Image(systemName: "waveform").font(.wfTitle2).foregroundStyle(Tok.muted) }
+                    if asset.kind == .audio || asset.kind == .live { Image(systemName: asset.kind == .live ? "dot.radiowaves.left.and.right" : "waveform").font(.wfTitle2).foregroundStyle(Tok.muted) }
                     else { ProgressView().controlSize(.small) }
                 }
             }
